@@ -33,25 +33,27 @@ console.log(
 app.use(helmet());
 
 // CORS configuration
-const allowedOrigins = (
-  process.env.FRONTEND_URL || 'https://meridianwelth.netlify.app/'
-)
-  .split(',')
-  .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests without Origin (Postman, curl, server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+const allowedOrigins = [
+  'https://meridianwealths.com',
+  'https://www.meridianwealths.com',
+  'https://meridianwelth.netlify.app'
+];
 
-      return callback(new Error('Not allowed by CORS'));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+      return callback(null, true);
     }
-  })
-);
+
+    console.log('Blocked CORS origin:', origin);
+    return callback(new Error('Not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 204
+}));
 
 // Request body limit
 app.use(express.json({ limit: '50kb' }));
